@@ -1,0 +1,24 @@
+#第8章 习题8
+#exe8.4 我国各行业能源消费量数据的对应分析
+#打开数据文件ex8.4.xls,选取A1:J10区域,然后复制
+ex8.4<-read.table("clipboard",header=T)  
+#将ex8.4.xls数据读入到ex8.4中
+Z= ex8.4[,-1] #第一列为样本名称，不宜代入做分析
+chisq.test(Z) #卡方检验
+library(MASS) #加载MASS包
+ca1=corresp(Z,nf=2) #对应分析，取2个因子
+ca1 #显示对应分析结果
+rownames(ca1$rscore)= ex8.4[,1]#将ca1$rscore的行命名为ex8.4的第一列样本名称
+biplot(ca1,cex=0.55);abline(v=0,h=0,lty=3) #做对应分析图，并分好象限
+
+#exe8.5 我国各行业能源消费量数据的对应分析
+#打开数据文件ex8.5.xls,选取A1:F9区域,然后复制
+ex8.5<-read.table("clipboard",header=T)  
+#将ex8.5.xls数据读入到ex8.5中
+Z= ex8.5[,-1] #第一列为样本名称，不宜代入做分析
+chisq.test(Z) #卡方检验
+library(MASS) #加载MASS包
+ca1=corresp(Z,nf=2) #对应分析，取2个因子
+ca1 #显示对应分析结果
+rownames(ca1$rscore)= ex8.5[,1]#将ca1$rscore的行命名为ex8.5的第一列样本名称
+biplot(ca1,cex=0.55);abline(v=0,h=0,lty=3) #做对应分析图，并分好象限

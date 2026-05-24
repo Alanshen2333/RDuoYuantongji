@@ -1,0 +1,52 @@
+#第4章 聚类分析-习题参考程序
+
+#ex4.1 系统聚类-Ward法
+setwd("C:/data") #设定工作路径
+d4.1<-read.csv("ex4.1.csv",header=T)  #将ex4.1.csv数据读入到d4.1中
+d<-dist(d4.1[,2:5],method="euclidean",diag=T,upper=F,p=2) #采用欧氏距离计算矩阵d
+HC<-hclust(d,method="ward.D") #采用Ward法聚类
+plot(HC,hang=-1) #用底部对齐格式绘制聚类树状图
+rect.hclust(HC,k=3,border="red") #用红色矩形框出3个分类的结果
+cutree(HC,k=3) #按20种啤酒原始顺序标出每一种啤酒归属类别
+rect.hclust(HC,k=5,border="blue") #用蓝色矩形框出5个分类的结果
+cutree(HC,k=5) #按20种啤酒原始顺序标出每一种啤酒归属类别
+
+#ex4.2 系统聚类-重心法
+setwd("C:/data") #设定工作路径
+d4.2<-read.csv("ex4.2.csv",header=T)  #将ex4.2.csv数据读入到d4.2中
+d<-dist(d4.2[,2:5],method="euclidean",diag=T,upper=F,p=2) #采用欧氏距离计算相似矩阵d
+HC<-hclust(d,method="centroid") #采用重心法（centroid）聚类
+plot(HC,hang=-1) #绘制聚类树状图
+rect.hclust(HC,k=3,border="red") #用红色矩形框出聚为3类的结果
+cutree(HC,k=3) #按16种饮料原始顺序标出每一种啤酒归属类别
+
+#ex4.3 K均值聚类
+setwd("C:/data") #设定工作路径
+ex4.3<-read.csv("ex4.3.csv",header=T)  #将ex4.3.csv数据读入
+d4.3=ex4.3[,-1]  #ex4.3的第一列为城市名称，不是数值先去掉
+rownames(d4.3)=ex4.3[,1] #用ex4.3的第一列为d4.3的行重新命名
+KM<-kmeans(d4.3,4,nstart=20,algorithm="Hartigan-Wong") #作k=4的k均值聚类
+sort(KM$cluster) #对分类结果进行排序并查看分类情况
+##本题也可以进行系统聚类,但样品数为113,较大,树状图不够清楚,故略.
+
+#ex4.4 系统聚类-类平均法
+setwd("C:/data") #设定工作路径
+ex4.4<-read.csv("ex4.4.csv",header=T)  #将ex4.3.csv数据读入
+d4.4=ex4.4[,-1]  #ex4.4的第一列为地名，不是数值先去掉
+rownames(d4.4)=ex4.4[,1] #用ex4.4的第一列为d4.4的行重新命名
+d<-dist(d4.4,method="euclidean",diag=T,upper=F,p=2) #采用欧氏距离计算相似矩阵d
+HC<-hclust(d,method="average") #采用类平均法聚类
+plot(HC,hang=-1) #绘制聚类树状图
+rect.hclust(HC,k=4,border="red") #用红色矩形框出聚为4类的结果
+cutree(HC,k=4) #按31个地区原始顺序标出每个地区归属类别
+
+#ex4.5 系统聚类-中间距离法
+setwd("C:/data") #设定工作路径
+ex4.5<-read.csv("ex4.5.csv",header=T)  #将ex4.5.csv数据读入
+d4.5=ex4.5[,-1]  #ex4.5的第一列为地名，不是数值先去掉
+rownames(d4.5)=ex4.5[,1] #用ex4.4的第一列为d4.4的行重新命名
+d<-dist(d4.5,method="euclidean",diag=T,upper=F,p=2) #采用欧氏距离计算相似矩阵d
+HC<-hclust(d,method="single") #采用最小距离法聚类
+plot(HC,hang=-1) #绘制聚类树状图
+rect.hclust(HC,k=2,border="blue") #用蓝色矩形框出聚为2类的结果
+cutree(HC,k=4) #当k=4时,按30个地区原始顺序标出每个地区归属类别

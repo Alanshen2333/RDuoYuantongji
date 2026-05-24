@@ -1,0 +1,37 @@
+#第8章 对应分析
+#例8.1 凯斯内斯郡居民头发和眼睛颜色的对应分析
+library(MASS)  #加载MASS包
+data(caith);caith  #读入并展示数据caith
+rownames(caith)=c("蓝色","浅色","中色","深色")  #用中文命名行(眼睛颜色)
+colnames(caith)=c("金发","红发","中色发","深发","黑发")  #用中文命名列(头发颜色)
+caith  #展示用中文命名后的数据caith
+EyeHair=corresp(caith,nf=2)  #用函数corresp作对应分析
+EyeHair  #展示对应分析结果
+biplot(EyeHair,xlim=c(-1,1),ylim=c(-0.3,0.3))  #画对应分析图
+abline(v=0,h=0)  #划分象限
+
+#案例8.1 我国各省市不同文化程度人数的对应分析
+#打开数据文件case8.1.xls,选取A1:F32区域,然后复制
+case8.1<-read.table("clipboard",header=T) #将case8.1.xls数据读入到case8.1中
+Z= case8.1[,-1] #第一列为样本名称，不宜代入做分析
+chisq.test(Z) #卡方检验
+library(MASS) #加载MASS包
+ca1=corresp(Z,nf=2) #对应分析，取2个因子
+ca1 #显示对应分析结果
+rownames(ca1$rscore)= case8.1[,1]#将ca1$rscore的行命名为case8.1的第一列样本名称
+biplot(ca1,cex=0.55);abline(v=0,h=0,lty=3) #做对应分析图，并分好象限
+
+#case8.2 我国八大经济区域不同文化程度人数的对应分析
+#打开数据文件case8.2.xls,选取A1:F9区域,然后复制
+case8.2<-read.table("clipboard",header=T)  
+#将case8.2.xls数据读入到case8.2中
+Z= case8.2[,-1] #第一列为样本名称，不宜代入做分析
+chisq.test(Z) #卡方检验
+library(MASS) #加载MASS包
+ca2=corresp(Z,nf=2) #对应分析，取2个因子
+ca2 #显示对应分析结果
+rownames(ca2$rscore)= case8.2[,1]#将ca2$rscore的行命名为case8.2的第一列样本名称
+biplot(ca2,cex=0.55);abline(v=0,h=0,lty=3) #做对应分析图，并分好象限
+
+
+

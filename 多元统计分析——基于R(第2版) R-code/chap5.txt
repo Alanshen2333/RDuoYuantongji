@@ -1,0 +1,110 @@
+#第5章 判别分析
+#eg5.1,例5.1  判别昆虫性别
+#先编写协方差阵相等时的判别函数
+W2equal=function(x, mu1, mu2, S){(mahalanobis(x,mu2, S)-mahalanobis(x,mu1, S))/2}
+mu1=c(6, 5); mu2=c(8, 6); S=matrix(c(9, 2, 2, 4),nrow=2)#输入两个均值和共同的协方差阵 
+x=c(7.2, 5.6)
+W2equal(x, mu1, mu2, S)  #将x代入进行判断，值为负，判断该虫为雄虫
+x=c(6.3, 4.9)
+W2equal(x, mu1, mu2, S)  #将x代入进行判断，值为正，判断该虫为雌虫
+#再编写协方差阵不相等时的判别函数
+W2unequal=function(x, mu1, mu2, S1, S2){mahalanobis(x, mu2, S2)-mahalanobis(x, mu1, S1)}
+mu1=c(6, 5); mu2=c(8, 6); S1=matrix(c(9, 2, 2, 4), nrow=2); S2=matrix(c(6, 2, 2, 3), nrow=2)
+#输入两个不同的均值和不同的的协方差阵
+x=c(7.2, 5.6)
+W2unequal(x, mu1, mu2, S1, S2)  #将x代入进行判断，值为负，仍判断该虫为雄虫
+
+#eg5.2 例5.2 鸢尾花类别的Fisher判别
+data(iris); iris
+attach(iris)      #把数据变量名读入内存，这样就能用变量名使用对应列的数据
+library(MASS)  #加载MASS程序包，以便使用其中的lda( )函数
+ld=lda(Species~Sepal.Length+Sepal.Width+Petal.Length+Petal.Width); ld
+Z=predict(ld)
+newG=Z$class
+cbind(Species, newG, Z$post) #Z$post给出了Z中各样品回判后验概率值
+    #注意: 易见Fisher判别法把样品判入后验概率值大的那一类
+tab=table(newG, Species); tab
+newdata=data.frame(Sepal.Length =c(5.1,5.9,6.6), Sepal.Width =c(3.5,2.8,2.9),
+                                  Petal.Length =c(1.5,4.3,5.6), Petal.Width =c(0.25,1.3,2.1))
+(predict(ld,newdata))  #对3朵新的鸢尾花的类别进行判别并直接显示
+
+#eg5.3 例5.3  气象数据的Bayes判别分析
+setwd("C:/data")  #设定工作路径
+d5.3<-read.csv("eg5.3.csv",header=T) #将eg5.3.csv数据读入
+attach(d5.3)    #把变量的名字读入内存以便用列名使用数据
+library(MASS)  #加载MASS程序包
+ld=lda(G~x1+x2, prior=c(6,8)/14)  #用先验概率进行线性判别
+ld   #列出判别结果
+Z=predict(ld)    #对原始数据进行回判分类
+newG=Z$class  #回判分类记作newG
+cbind(G, newG, Z$post, Z$x) #按列合并原始分类、回判分类、回判后验概率和判别函数值
+tab=table(G, newG)  #列表比较
+tab  #显示列表比较结果
+sum(diag(prop.table(tab)))  #计算回判正确率
+
+## ld=lda(G~x1+x2, prior=c(7,7)/14)  #改用先验概率(0.5,0.5)进行线性判别
+##Z=predict(ld)    #对原始数据进行回判分类
+##newG=Z$class  #回判分类记作newG
+##cbind(G, newG, Z$post, Z$x) #按列合并原始分类、回判分类、回判后验概率和判别函数值
+
+#eg5.4 例5.4 二次判别
+set.seed(8) #设置随机数种子
+library(MASS)
+tr <- sample(1:50, 40) #设置随机抽样模式
+train <- rbind(iris3[tr,,1], iris3[tr,,2], iris3[tr,,3])
+       #每个类中抽取40个样本，按行合并成训练集，余下样本合并成测试集
+test <- rbind(iris3[-tr,,1], iris3[-tr,,2], iris3[-tr,,3])
+G<- factor(c(rep("s",40), rep("c",40), rep("v",40)))
+       #根据训练集设置样本属类的因子向量
+iris.qda<- qda(train,G)  #建立二次判别模型
+pretrain<-predict(iris.qda,train)  #用所建模型对训练集进行回判
+A=table(G,pretrain$class);A  #列表比较
+sum(diag(prop.table(A)))     #计算回判正确率
+pretrain$post  #回判后验概率
+pretest<-predict(iris.qda,test)  #对测试集进行二次判别
+pretest  #只有16号样品"c"错判成"v",其他29个样品全部判对
+
+
+#case5.1 案例5.1 距离判别、Fisher判别和Bayes判别的比较（1994年30个地区经济增长差异数据）
+setwd("C:/data")  #设定工作路径
+case5.1<-read.csv("case5.1.csv",header=T) #将case5.1.csv数据读入
+c5.1=case5.1[,-1]  #case5.1的第一列为地名，不是数值先去掉
+rownames(c5.1)=case5.1[,1] #用case5.1的第一列为数据集的行重新命名
+
+# 距离判别法：
+classG1=c5.1[1:11,2:5]   #选取训练样本1
+classG2=c5.1[12:27,2:5]  #选取训练样本2
+newdata=c5.1[28:30,2:5]  #选取待测样本用于后面判定
+source("DDA2.R")         #载入自编程序DDA2.R
+DDA2(classG1,classG2)    #执行程序DDA2.R
+DDA2(classG1, classG2, newdata)  #对待判样本newdata进行判定
+
+# Fisher判别法：
+attach(c5.1)   #把数据变量名字放入内存
+library(MASS)
+ld=lda(G~x1+x2+x3+x4,data=c5.1[1:27,])
+ld
+Z=predict(ld)  #预测判定结果
+newG=Z$class   #新分类
+G=c5.1[1:27,1];G
+cbind(G, newG, Z$post, Z$x)   #合并原分类、回判分类、回判后验概率及判别函数值
+tab=table(G, newG)    #原分类和新分类列表比较
+tab
+sum(diag(prop.table(tab)))  #计算判别符合率
+predict(ld, newdata=newdata)  #对三个待判样本进行判定
+
+# Bayes判别法：
+attach(c5.1)   #把数据变量名字放入内存
+library(MASS)
+ld=lda(G~x1+x2+x3+x4, prior = c(0.5, 0.5),data=c5.1[1:27,])
+ld
+Z=predict(ld)  #预测判定结果
+newG=Z$class   #新分类
+G=c5.1[1:27,1];G
+cbind(G, newG, Z$post, Z$x)   #合并原分类、回判分类、回判后验概率及判别函数值
+tab=table(G, newG)   #原分类和新分类列表比较
+tab
+sum(diag(prop.table(tab)))
+prenew=predict(ld, newdata= newdata);prenew  #对三个待判样本进行判定
+cbind(prenew$class,prenew$post,prenew$x) #也可按列合并在一起来看
+

@@ -1,0 +1,68 @@
+# 习题10.2 
+setwd("C:/data") #设定工作路径
+ex10.2<-read.csv("ex10.2.csv",header=T) #将ex10.2.csv数据读入
+d10.2=ex10.2[,-1]  #ex10.2的第一列为地名，不是数值先去掉
+rownames(d10.2)=ex10.2[,1] #用ex10.2的第一列为d10.2的行重新命名
+D1=as.matrix(d10.2) #需要将数据转换成矩阵形式
+D=dist(D1) #求距离阵
+library(MASS) #载入MASS包, 这样才能使用isoMDS函数
+fit=isoMDS(D, k=2)
+fit
+x=fit$points[,1]
+y=fit$points[,2]
+plot(x, y) #画散点图
+text(x, y, labels=row.names(d10.2), adj=c(0, -0.5), cex=0.6) 
+#设置标签位置大小并将拟合点用行名标出
+abline(h=0, v=0, lty=3)  #采用虚线划分四个象限
+
+
+# 习题10.3 
+setwd("C:/data") #设定工作路径
+ex10.3<-read.csv("ex10.3.csv",header=T) #将ex10.3.csv数据读入
+d10.3=ex10.3[,-1]  #ex10.3的第一列为地名，不是数值先去掉
+rownames(d10.3)=ex10.3[,1] #用ex10.3的第一列为d10.3的行重新命名
+D1=as.matrix(d10.3) #需要将数据转换成矩阵形式
+D=dist(D1) #求距离阵
+library(MASS) #载入MASS包, 这样才能使用isoMDS函数
+fit=isoMDS(D, k=2)
+fit
+x=fit$points[,1]
+y=fit$points[,2]
+plot(x, y) #画散点图
+text(x, y, labels=row.names(d10.3), adj=c(0, -0.5), cex=0.6) 
+#设置标签位置大小并将拟合点用行名标出
+abline(h=0, v=0, lty=3)  #采用虚线划分四个象限
+
+
+#习题10.4 
+setwd("C:/data") #设定工作路径
+ex10.4<-read.csv("ex10.4.csv",header=T) #将ex10.4.csv数据读入
+d10.4=ex10.4[,-1]  #ex10.4的第一列为样本名称，不是数值先去掉
+rownames(d10.4)=ex10.4[,1] #用ex10.4的第一列为d10.4的行重新命名
+D10.4=cmdscale(d10.4, k=2, eig=T)  # k取为2，eig=T给出特征向量和特征值
+D10.4
+sum(abs(D10.4$eig[1:2]))/sum(abs(D10.4$eig))  #计算a1.2
+sum((D10.4$eig[1:2])^2)/sum((D10.4$eig)^2)  #计算a2.2
+x=D10.4$points[, 1]
+y=D10.4$points[, 2]
+plot(x,y,xlim=c(-1500, 800),ylim=c(-1100, 800))  #根据两个特征向量的分量大小绘散点 图
+text(x,y,labels=row.names(d10.4), adj=c(0, -0.5), cex=0.8) #将拟合点用行名标出
+
+
+#习题10.5 
+setwd("C:/data") #设定工作路径
+ex10.5<-read.csv("ex10.5.csv",header=T) #将ex10.5.csv数据读入
+d10.5=ex10.5[,-1]  #ex10.5的第一列为地名，不是数值先去掉
+rownames(d10.5)=ex10.5[,1] #用ex10.5的第一列为d10.5的行重新命名
+D1=as.matrix(d10.5) #需要将数据转换成矩阵形式
+D=dist(D1) #求距离阵
+library(MASS) #载入MASS包, 这样才能使用isoMDS函数
+fit=isoMDS(D, k=2)
+fit
+x=fit$points[,1]
+y=fit$points[,2]
+plot(x, y, xlim=c(-100, 250),ylim=c(-50, 60)) #画散点图
+text(x, y, labels=row.names(d10.5), adj=c(0, -0.5), cex=0.7) 
+#设置标签位置大小并将拟合点用行名标出
+abline(h=0, v=0, lty=3)  #采用虚线划分四个象限
+

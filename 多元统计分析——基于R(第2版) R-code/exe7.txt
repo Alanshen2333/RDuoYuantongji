@@ -1,0 +1,84 @@
+#第7章 习题7.6
+#ex7.6
+#打开eg6.3.xls，选取B1：H29区域，然后复制
+ex7.6<-read.table("clipboard",header=T)   #将eg6.3.xls中的数据读入到R中
+X<-ex7.6[,-1] #将名称去掉以便计算相关系数
+cor(X) #计算样本数据的相关系数矩阵
+
+#极大似然法做因子分析
+factanal(X,factors=2,rotation="none") #用极大似然法做因子分析，不进行正交旋转
+library(mvstats)  #加载mvstats包
+fac=factpc(X,2) #用主成分法做因子分析，默认不进行正交旋转
+fac #展示用主成分法因子分析结果，不进行正交旋转
+fac1=factpc(X,2,rotation="varimax")  #用主成分法采用方差最大化作因子正交旋转
+fac1 #展示相应结果
+fac2=factpc(X,2,rotation="varimax",scores="regression")  #利用回归估计计算因子得分
+fac2$scores  #输出因子得分情况
+plot(fac2$loadings,xlab="Factor1",ylab="Factor2")  #输出因子载荷图
+biplot(fac2$scores,fac2$loadings)  #画出各省市的因子得分图和原坐标在因子的方向，全面反映了因子与原始数据的关系.
+
+#ex7.7 习题7.7
+ex7.7<-read.table("clipboard",header=T)   #将ex6.6.xls中的数据读入到R中
+data<-ex7.7[,-1] #将样品名称去掉以便于进行标准化处理
+name<-ex7.7[,1]    #提取样品名称，命名为name
+da<-scale(data)   #将样本数据标准化
+dat<-cor(da)   #计算标准化样本数据的相关系数矩阵
+dat #显示相关系数矩阵结果
+
+#采用主因子法作因子分析
+f<-solve(dat) #求逆矩阵
+psiini<-diag(1/f[row(f)==col(f)]) #对角阵
+psi<-psiini   #特殊方差的初始估计
+for (i in 1:100){
+  ee<-eigen(dat-psi) 
+  eigval<-ee$values[1:3]
+  eigvec<-ee$vectors[,1:3]
+  EE<-matrix(eigval,nrow(dat),ncol=3,byrow=T)
+  QQ<-sqrt(EE)*eigvec
+  psiold=psi
+  psi=diag(as.vector(1-t(colSums(t(QQ*QQ)))))
+  i=i+1
+  z=psi-psiold
+  convergence<-z[row(z)==col(z)]
+}   #迭代求解
+QQ   #迭代求解得到的因子载荷矩阵
+pfm<-varimax(QQ)   #对因子载荷矩阵作最大方差正交旋转
+load<-pfm$loadings   #正交旋转后的因子载荷矩阵
+ld<-cbind(load[,1],load[,2],load[,3]) #取正交旋转后的因子载荷矩阵前三列数据
+K<-as.vector(colSums(ld*ld)) #将结果向量化  
+K1<-K/nrow(dat)   #各因子解释的总方差的比例
+K1 #显示因子解释比例
+com<-diag(ld%*%t(ld))   #计算共性方差
+psi<-diag(dat)-diag(ld%*%t(ld))   #计算特殊方差   
+tbl<-cbind(load[,1],load[,2],load[,3],com,psi) #将结果合并
+tbl #显示结果
+D<-matrix(0,nrow=nrow(dat),ncol=ncol(dat)) #构建为0的矩阵
+for(i in 1:nrow(dat)){
+  D[i,i]<-psi[i]
+  i=i+1
+}
+D   #特殊因子的协方差矩阵
+
+#加权最小二乘法的因子得分
+B<-solve(t(load)%*%solve(D)%*%load)%*%t(load)%*%solve(D)   #加权最小二乘法的因子得分矩阵
+score<-t(B%*%t(da))   #加权最小二乘法的因子得分
+score #显示因子得分结果
+
+#ex7.8 习题7.8
+ex7.8<-read.table("clipboard",header=T)   #将ex6.7.xls中的数据读入到R中
+data<-ex7.8[,-1] #将样品名称去掉以便于进行标准化处理
+name<-ex7.8[,1]    #提取样品名称，命名为name
+da<-scale(data)   #将样本数据标准化
+dat<-cor(da)   #计算标准化样本数据的相关系数矩阵
+
+#采用极大似然法作因子分析
+mlm<-factanal(da,3,rotation="none",covmat=dat) #极大似然法作因子分析，不进行正交旋转
+mlm #显示结果
+mlm1<-factanal(da,3,rotation="varimax",covmat=dat) #极大似然法作因子分析，进行正交旋转
+mlm1 #显示结果
+A<-mlm1$loadings
+
+#回归法的因子得分
+B1<-t(A)%*%solve(dat)   #回归法得到的因子得分矩阵
+score1<-t(B1%*%t(da))   #回归法的因子得分
+score1  #显示因子得分

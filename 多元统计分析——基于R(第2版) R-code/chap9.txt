@@ -1,0 +1,59 @@
+#第9章 典型相关分析
+#例9.1 康复俱乐部数据的典型相关分析
+#打开数据文件eg9.1.xls，选取B1:G21区域，然后复制
+data9.1<-read.table("clipboard",header=T) 
+#将eg9.1.xls数据读入到data9.1中
+R=round(cor(data9.1),3);R #求样本相关系数矩阵，保留三位小数
+X=scale(data9.1) #对数据进行标准化处理
+x=X[,1:3] #指定一组变量数据
+y=X[,4:6] #指定另一组变量数据
+library(CCA) #载入典型相关分析所用CCA包
+CCA=cc(x,y) #进行典型相关分析
+CCA$cor #输出典型相关系数
+CCA$xcoef #输出第一组典型变量的系数
+CCA$ycoef #输出第二组典型变量的系数
+source('corcoef_test.R') #调用典型相关系数检验脚本,若该脚本不在当前R的工作路径下,则要将路径设置清晰,如source('C:/Program Files/corcoef_test.R')
+corcoef_test(r=CCA$cor,n=nrow(x),p=ncol(x),q=ncol(y)) #进行典型相关系数检验
+CCA$scores$corr.X.xscores #输出第一组典型变量与X组原始变量之间的相关系数
+CCA$scores$corr.Y.xscores #输出第一组典型变量与Y组原始变量之间的相关系数
+CCA$scores$corr.X.yscores #输出第二组典型变量与X组原始变量之间的相关系数
+CCA$scores$corr.Y.yscores #输出第二组典型变量与Y组原始变量之间的相关系数
+apply(CCA$scores$corr.X.xscores,2,function(x){mean(x^2)}) #第一组典型变量解释原第一组变量方差的比例
+apply(CCA$scores$corr.Y.xscores,2,function(x){mean(x^2)}) #第一组典型变量解释原第二组变量方差的比例
+apply(CCA$scores$corr.X.yscores,2,function(x){mean(x^2)}) #第二组典型变量解释原第一组变量方差的比例
+apply(CCA$scores$corr.Y.yscores,2,function(x){mean(x^2)}) #第二组典型变量解释原第二组变量方差的比例
+u<-as.matrix(x)%*%CCA$xcoef #计算得分
+v<-as.matrix(y)%*%CCA$ycoef #计算得分
+plot(u[,1],v[,1],xlab="u1",ylab="v1") #绘制第一对典型变量得分的散点图,x轴名称为u1,y轴名称为v1
+abline(0,1) #在散点图上添加一条y等于x的线,以看散点分布情况
+
+#案例9.1 我国科技活动和经济发展的典型相关分析
+#打开数据文件case9.1.xls, 选取B1:I10区域, 然后复制
+case9.1<-read.table("clipboard", header=T) 
+#将case9.1.xls数据读入到case9.1中
+R=round(cor(case9.1),3) ;R #求样本相关系数矩阵, 保留三位小数
+X=scale(case9.1) #对数据进行标准化处理
+x=X[,1:5] #指定一组变量数据
+y=X[,6:8] #指定另一组变量数据
+library(CCA) #载入典型相关分析所用CCA包
+CCAc9.2=cc(x,y) #进行典型相关分析
+CCAc9.2$cor #输出典型相关系数
+CCAc9.2$xcoef #输出x的典型载荷
+CCAc9.2$ycoef #输出y的典型载荷
+source('corcoef_test.R') #调用典型相关系数检验脚本,若该脚本不在当前R的工作路径下,则要将路径设置清晰,如source('C:/Program Files/corcoef_test.R')
+corcoef_test(r=CCAc9.2$cor,n=nrow(x),p=ncol(x),q=ncol(y)) #进行典型相关系数检验
+CCAc9.2$scores$corr.X.xscores #输出第一组典型变量与X组原始变量之间的相关系数
+CCAc9.2$scores$corr.Y.xscores #输出第一组典型变量与y组原始变量之间的相关系数
+CCAc9.2$scores$corr.X.yscores #输出第二组典型变量与X组原始变量之间的相关系数 
+CCAc9.2$scores$corr.Y.yscores #输出第二组典型变量与y组原始变量之间的相关系数
+apply(CCAc9.2$scores$corr.X.xscores,2,function(x){mean(x^2)}) #第一组典型变量解释原第一组变量方差的比例
+apply(CCAc9.2$scores$corr.Y.xscores,2,function(x){mean(x^2)}) #第一组典型变量解释原第二组变量方差的比例
+apply(CCAc9.2$scores$corr.X.yscores,2,function(x){mean(x^2)}) #第二组典型变量解释原第一组变量方差的比例
+apply(CCAc9.2$scores$corr.Y.yscores,2,function(x){mean(x^2)}) #第二组典型变量解释原第二组变量方差的比例
+u<-as.matrix(x)%*%CCAc9.2$xcoef #计算得分
+v<-as.matrix(y)%*%CCAc9.2$ycoef #计算得分
+plot(u[,1],v[,1],xlab="u1",ylab="v1") #绘制第一对典型变量得分的散点图,x轴名称为u1,y轴名称为v1
+abline(0,1) #在散点图上添加一条y等于x的线,以看散点分布情况
+
+
+

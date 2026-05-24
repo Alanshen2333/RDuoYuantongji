@@ -1,0 +1,85 @@
+#第3章 广义线性模型
+#例3.1 广义线性模型:Logistic模型
+setwd("C:/data") #设定工作路径
+d3.1<-read.csv("eg3.1.csv",header=T) #将eg3.1.csv数据读入到d3.1中
+glm.logit<-glm(y~x1+x2,family=binomial(link =logit),data=d3.1)  #建立y关于x1,x2的logistic回归模型,数据为d3.1
+summary(glm.logit)  #模型汇总
+
+glm.step<-step(glm.logit) #逐步回归
+summary(glm.step) #给出模型回归系数的估计和显著性检验等
+
+yp<-predict(glm.step,data.frame(x1=20)) 
+p.fit<-exp(yp)/(1+exp(yp));p.fit  #估计x1=20时y=1的概率
+
+predict(glm.step,data.frame(x1=20),type="response") #获得x1=20时y=1的概率
+
+
+#例3.1（续）广义线性模型:Porbit模型
+setwd("C:/data") #设定工作路径
+d3.1<-read.csv("eg3.1.csv",header=T) #将eg3.1.csv数据读入到d3.1中
+glm.probit<-glm(y~x1+x2,family=binomial(link=probit),data=d3.1)  #建立y关于x1,x2的probit回归模型,数据为d3.1
+summary(glm.probit)  #模型汇总
+
+glm.step<-step(glm.probit) #逐步回归
+summary(glm.step) #给出模型回归系数的估计和显著性检验等
+
+predict(glm.step,data.frame(x1=20,x2=1),type="response")#估计x1=20,x2=1时y=1的概率
+
+#例3.2 广义线性模型:多项分布回归模型
+library(nnet)
+setwd("C:/data")
+d3.2<-read.csv("eg3.2.csv",header=T)
+d3.2$x2<-as.factor(d3.2$x2)  #将x2这一列因子化
+mlog<- multinom(y ~ x1+x2, data = d3.2) #建立模型
+summary(mlog)  #查看所拟合的模型
+
+mlog.s<-step(mlog) #对mlog进行逐步回归
+summary(mlog.s)  #查看所拟合的模型
+
+predict(mlog.s, data.frame(x1=20),type="p")#估计x1=20时y=1,2,3的概率
+
+mlog.s$fitted.value #查看拟合值(概率)
+
+max.col(mlog.s$fitted.value) #显示概率值最大的那一类
+
+#例3.3 广义线性模型: 泊松对数线性模型
+setwd("C:/data")
+d3.3<-read.csv("eg3.3.csv",header=T)  #将eg3.3.csv数据读入到d3.3中
+glm.ln<-glm(y~x1+x2+x3,family=poisson(link=log),data=d3.3)  #建立y关于x1,x2,x3的泊松对数线性模型
+summary(glm.ln)  #模型汇总,给出模型回归系数的估计和显著性检验等
+
+exp(coef(glm.ln)) #指数化系数
+
+#例3.4 血友病数据: 先读入数据并查看变量deaths
+setwd("C:/data")
+d3.4<-read.csv("eg3.4.csv",header=T)  #将eg3.4.csv数据读入到d3.4中
+table(d3.4$deaths)  #查看变量deaths
+barplot(table(d3.4$deaths))  #画条形图
+
+#例3.4 血友病数据: 直接采用泊松对数模型
+setwd("C:/data")
+d3.4<-read.csv("eg3.4.csv",header=T)  #将eg3.4.csv数据读入到d3.4中
+hiv<-factor(d3.4$hiv)  #将变量hiv因子化
+fac<-factor(d3.4$factor)  #将变量factor因子化
+a1<-glm(deaths~hiv+fac+age+py,family=poisson(link=log),data=d3.4) #建立deaths关于hiv,fac,age,py的泊松对数线性模型
+summary(a1)  #模型汇总,给出模型回归系数的估计和显著性检验等
+
+#例3.4 血友病数据:采用零膨胀泊松对数模型
+library(pscl)  #需要事先加载程序包pscl
+a2<-zeroinfl (deaths~hiv+fac+age+py|hiv+age+py,data=d3.4)  #建立deaths关于hiv,fac,age,py的零膨胀泊松对数线性模型
+summary(a2)  #模型汇总,给出模型回归系数的估计和显著性检验等
+AIC(a2)   #获得模型a2的AIC值
+
+#例3.5 泰坦尼克号数据: 多项分布对数线性模型
+library(MASS)
+setwd("C:/data")
+D<-read.csv("eg3.5.csv",header=T)  #将eg3.5.csv数据读入到D中
+w<-D[D$Survived=="Yes",]  #统计生还人数
+w$n<-D[1:16,5]+D[17:32,5]  #构建包含生还人数n的数据
+w<-w[w$n!=0,]  #去掉n=0的数据
+w.fit<-glm(Freq~Class+Sex+Age,family=poisson,data=w,offset=log(n))
+summary(w.fit)  #查看所拟合的模型
+plot(w$Freq,w.fit$fitted.values,xlab="实际生还人数",ylab="模型拟合生还人数")
+lines(c(0,200),c(0,200))
+
+

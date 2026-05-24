@@ -1,0 +1,77 @@
+#第4章 聚类分析
+#eg4.1 系统聚类（10种葡萄酒）
+setwd("C:/data") #设定工作路径
+d4.1<-read.csv("eg4.1.csv",header=T) #将eg4.1.csv数据读入到d4.1中
+d<-dist(d4.1,method="euclidean",diag=T,upper=F,p=2) #采用欧氏距离计算相似矩阵d
+d=round(d,3);d
+
+#method为距离计算方法,包括"euclidean"（欧氏距离）, "manhattan"（绝对距离）,
+#"maximum"（切氏距离）, "minkowski"（明氏距离）, "canberra"（兰氏距离）等;
+#diag为是否包括对角元素,upper为是否需要上三角元素
+HC<-hclust(d,method="single") #采用最小距离法（single）聚类
+#method为系统聚类方法,包括"single"（最小距离法）,"complete"（最大距离法）,"average"
+#（类平均法）,"median"（中间距离法）,"centroid"（重心法）,"ward"（Ward法）等
+plot(HC,hang=-1)  #当hang取负值时，从底部对齐开始绘制聚类树状图
+abline(h=4) ; abline(h=1.95)  #在图4.2中分别画合并距离为4和1.95的水平线帮助准确分类
+x11() #另开一个绘图窗口
+plot(HC) #绘制最小距离法聚类树状图,但底部对不齐. 两图可以相互对比
+HC1<-hclust(d,method="complete") #采用最大距离法（complete）聚类
+plot(HC1,hang=-1)#绘制最大距离法聚类树状图
+rect.hclust(HC1,k=3,border="red") #用矩形框出3个分类的结果
+rect.hclust(HC1,k=2,border="blue")
+cutree(HC1,k=3)
+
+#eg4.2 k均值聚类（2015年全国31个省、市、自治区的城镇居民家庭人均消费数据）
+setwd("C:/data") #设定工作路径
+eg4.2<-read.csv("eg4.2.csv",header=T) #将eg4.2.csv数据读入
+d4.2=eg4.2[,-1]  #eg4.2的第一列为样本名称，不是数值先去掉
+rownames(d4.2)=eg4.2[,1] #用eg4.2的第一列为d4.2的行重新命名
+KM<-kmeans(d4.2,4,nstart=20,algorithm="Hartigan-Wong") #聚类的个数为4
+KM
+sort(KM$cluster) #对分类结果进行排序并查看分类情况
+
+
+#eg4.3 系统聚类与k均值聚类的比较(305名女中学生测量8个体型指标）
+setwd("C:/data") #设定工作路径
+eg4.3<-read.csv("eg4.3.csv",header=T) #将eg4.3.csv数据读入
+d4.3=eg4.3[,-1]  #去掉第1列指标名称,取名为d4.3
+rownames(d4.3)=eg4.3[,1] #用eg4.3的第一列为d4.3的行重新命名
+d=dist(1-d4.3,diag=T);d  #将相关系数阵转化为距离阵
+d=round(d,3);d
+HC<-hclust(d, method="average")   #采用类平均法作系统聚类
+plot(HC,hang=-1)    #从底部对齐绘制聚类树状图
+abline(h=0.8)    #画合并距离为0.8时的水平线
+abline(h=0.6)    #画合并距离为0.6时的水平线
+rect.hclust(HC,k=3,border="green")
+rect.hclust(HC,k=2,border="blue")
+
+KM2<-kmeans(d, 2, nstart=5, algorithm="Hartigan-Wong") 
+sort(KM2$cluster)  #对k=2的分类结果进行排序查看
+KM3<-kmeans(d, 3, nstart=5, algorithm="Hartigan-Wong") 
+sort(KM3$cluster)  #对k=3的分类结果进行排序查看
+
+#eg4.4 期望最大化聚类（EM聚类）  
+#（1）先下载并加载R软件包mclust
+library(mclust) 
+EM1 <- Mclust(faithful) 
+ #直接作EM聚类,这里使用R3.3.2版本,用高版本R可能会不匹配
+summary(EM1, parameter = TRUE)  # 查看模型建模结果
+plot(EM1, what = "classification")  # 绘制聚类结果的概率分布图
+#（2）首先在faithful数据分布范围内随机生成600个均匀分布随机数,将它们
+#与原来的faithful数据混合,再用函数Mclust对混合样本作EM聚类分析
+nNoise <- 600  #设定均匀分布噪声数据个数
+set.seed(8)  #设置随机数种子
+Noise <- apply(faithful, 2, function(x)runif(nNoise, min = min(x) - 0.1, max = max(x) + 0.1))
+#在faithful数据分布范围内生成nNoise =600行,2列的均匀分布噪声数据
+data <- rbind(faithful, Noise)  #按行合并faithful和Noise，得到872个混合数据样本
+plot(faithful)  #绘制喷发-间隔数据散点图
+points(Noise, pch = 16, cex = 0.5)  #在上面的散点图中汇入均匀分布噪声数据点
+NoiseInit <- sample(c(TRUE, FALSE), size = nrow(faithful) + nNoise, replace = TRUE, prob = c(3, 1) / 4)
+EM2 <- Mclust(data, initialization = list(noise = NoiseInit))  #进行EM聚类
+plot(EM2, what = "classification")   #绘制聚类结果的概率分布图
+
+## 上面的: size = nrow(faithful) + nNoise=272+600=872,是因为要求:
+## numeric or logical vector for noise must correspond to row indexes of data
+Noisenew <- sample(c(TRUE, FALSE), size = 872, replace = TRUE, prob = c(3, 1) / 4)
+EM3 <- Mclust(data, initialization = list(noise = Noisenew))  #进行EM聚类
+plot(EM3, what = "classification")   #绘制聚类结果的概率分布图

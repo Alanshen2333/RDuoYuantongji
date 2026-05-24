@@ -1,0 +1,87 @@
+#第2章 习题2
+#ex2.1回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.1<-read.csv("ex2.1.csv",header=T) #将ex2.1.csv数据读入到d2.1中
+lm2.1<-lm(y~x1+x2+x3+x4,data=d2.1)  #建立y关于x1,x2,x3和x4的线性回归方程,数据为d2.1
+summary(lm2.1)  #给出回归系数的估计和显著性检验等
+
+#ex2.1回归分析：逐步回归
+#假设ex2.1.xls中的数据已经读入到d2.1中
+lm2.1<-lm(y~x1+x2+x3+x4,data=d2.1)  #建立全变量回归方程
+lm2.1s<-step(lm2.1,direction="both")  #进行逐步回归
+summary(lm2.1s) #给出回归系数的估计和显著性检验等
+
+
+#ex2.2回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.2<-read.csv("ex2.2.csv",header=T) #将ex2.2.csv数据读入到d2.2中
+lm2.2<-lm(y~x1+x2+x3+x4,data=d2.2)  #建立y关于x1,x2,x3和x4的线性回归方程,数据为d2.2
+summary(lm2.2)  #给出回归系数的估计和显著性检验等
+
+#ex2.2回归分析：逐步回归
+#假设ex2.2.xls中的数据已经读入到d2.2中
+lm2.2<-lm(y~x1+x2+x3+x4,data=d2.2)  #建立全变量回归方程
+lm2.2s<-step(lm2.2,direction="both")  #进行逐步回归
+summary(lm2.2s) #给出回归系数的估计和显著性检验等
+
+#ex2.3回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.3<-read.csv("ex2.3.csv",header=T) #将ex2.3.csv数据读入到d2.3中
+lm2.3<-lm(y~x1+x2+x3+x4+x5,data=d2.3)  #建立y关于x1,x2,x3,x4和x5的线性回归方程,数据为d2.3
+summary(lm2.3)  #给出回归系数的估计和显著性检验等
+
+#ex2.3回归分析：逐步回归
+#假设ex2.3.xls中的数据已经读入到d2.3中
+lm2.3<-lm(y~x1+x2+x3+x4+x5,data=d2.3)  #建立全变量回归方程
+lm2.3s<-step(lm2.3,direction="both")  #进行逐步回归
+summary(lm2.3s) #给出回归系数的估计和显著性检验等
+
+
+#ex2.4回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.4<-read.csv("ex2.4.csv",header=T) #将ex2.4.csv数据读入到d2.4中
+lm2.4<-lm(y~x1+x2+x3+x4,data=d2.4)  #建立y关于x1,x2,x3和x4的线性回归方程,数据为d2.4
+summary(lm2.4)  #给出回归系数的估计和显著性检验等
+
+#ex2.4回归分析：逐步回归
+#假设ex2.4.xls中的数据已经读入到d2.4中
+lm2.4<-lm(y~x1+x2+x3+x4,data=d2.4)  #建立全变量回归方程
+lm2.4s<-step(lm2.4,direction="both")  #进行逐步回归
+summary(lm2.4s) #给出回归系数的估计和显著性检验等
+
+#ex2.5回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.5<-read.csv("ex2.5.csv",header=T) #将ex2.5.csv数据读入到d2.5中
+lm2.5<-lm(y~x1+x2+x3+x4+x5+x6,data=d2.5)  #建立y关于x1,x2,x3,x4,x5和x6的线性回归方程,数据为d2.5
+summary(lm2.5)  #给出回归系数的估计和显著性检验等
+
+#ex2.5回归分析：逐步回归
+#假设ex2.5.xls中的数据已经读入到d2.5中
+lm2.5<-lm(y~x1+x2+x3+x4+x5+x6,data=d2.5)  #建立全变量回归方程
+lm2.5s<-step(lm2.5,direction="both")  #进行逐步回归
+summary(lm2.5s) #给出回归系数的估计和显著性检验等
+
+#ex2.6回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.6<-read.csv("ex2.6.csv",header=T) #将ex2.6.csv数据读入到d2.6中
+lm2.6<-lm(y~x1+x2+x3+x4+x5,data=d2.6)  #建立y关于x1,x2,x3,x4,x5和x6的线性回归方程,数据为d2.6
+summary(lm2.6)  #给出回归系数的估计和显著性检验等
+
+#ex2.6回归分析：逐步回归
+#假设ex2.6.xls中的数据已经读入到d2.6中
+lm2.6<-lm(y~x1+x2+x3+x4+x5,data=d2.6)  #建立全变量回归方程
+lm2.6s<-step(lm2.6,direction="both")  #进行逐步回归
+summary(lm2.6s) #给出回归系数的估计和显著性检验等
+
+#ex2.7回归分析：全变量回归
+setwd("C:/data") #设定工作路径
+d2.7<-read.csv("ex2.7.csv",header=T) #将ex2.7.csv数据读入到d2.7中
+lm2.7<-lm(y~x1+x2+x3+x4+x5,data=d2.7)  #建立y关于x1,x2,x3,x4和x5的线性回归方程,数据为d2.7
+summary(lm2.7)  #给出回归系数的估计和显著性检验等
+
+#ex2.7回归分析：逐步回归
+#假设ex2.7.xls中的数据已经读入到d2.7中
+lm2.7<-lm(y~x1+x2+x3+x4+x5,data=d2.7)  #建立全变量回归方程
+lm2.7s<-step(lm2.7,direction="both")  #进行逐步回归
+summary(lm2.7s) #给出回归系数的估计和显著性检验等
+
